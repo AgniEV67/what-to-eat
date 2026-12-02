@@ -1,0 +1,2569 @@
+﻿<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>今天吃什么 · 오늘 뭐 먹지 · What should I eat?</title>
+  <meta name="description" content="중/한/영 3개 언어 지원. 조건을 넣으면 먹을 곳 한 군데를 골라 주고 왜 골랐는지 설명해 주는 도구" />
+  <style>
+/* ===========================================================
+   style.css — 오늘 뭐 먹지 / 今天吃什么
+   =========================================================== */
+
+:root {
+  --bg: #fbf7f3;
+  --surface: #ffffff;
+  --surface-2: #fdfaf7;
+  --ink: #1b1512;
+  --ink-soft: #4d443d;
+  --muted: #8b7f74;
+  --line: #ece2d9;
+  --line-strong: #dbcec1;
+
+  --accent: #c2410c;
+  --accent-2: #ea6a1d;
+  --accent-dark: #9a3412;
+  --accent-soft: #fff0e4;
+
+  --ok: #15803d;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+
+  --radius-lg: 22px;
+  --radius: 16px;
+  --radius-sm: 11px;
+
+  --shadow-card: 0 1px 2px rgba(40, 24, 12, 0.04),
+                 0 18px 34px -26px rgba(120, 60, 20, 0.5);
+  --shadow-pop: 0 2px 4px rgba(40, 24, 12, 0.05),
+                0 26px 50px -30px rgba(120, 60, 20, 0.55);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic",
+    "Apple SD Gothic Neo", "Noto Sans KR", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(rgba(150, 110, 78, 0.07) 1px, transparent 1.3px),
+    radial-gradient(900px 540px at 6% -8%, #ffe6cf 0%, rgba(255, 230, 207, 0) 62%),
+    radial-gradient(780px 480px at 98% -4%, #dcefeb 0%, rgba(220, 239, 235, 0) 58%);
+  background-size: 22px 22px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-attachment: fixed, fixed, fixed;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.ico {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------- hero ---------------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  padding: 54px 0 48px;
+  margin-bottom: 28px;
+  background: linear-gradient(132deg, #7f2a0e 0%, #c2410c 48%, #ee7529 100%);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(135deg,
+    rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 13px);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  right: -180px;
+  top: -330px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 68%);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 26px;
+}
+
+.hero-text { min-width: 0; }
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #ffd9b8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffb877;
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: 42px;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.lead {
+  margin: 0;
+  max-width: 560px;
+  color: #ffe7d5;
+  font-size: 15px;
+}
+
+/* ---------------- 언어 전환 ---------------- */
+
+.lang-switch {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.lang-switch button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 13px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #ffe7d5;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.lang-switch button:hover { background: rgba(255, 255, 255, 0.2); }
+.lang-switch button:active { transform: scale(0.97); }
+
+.lang-switch button.on {
+  background: #fff;
+  color: var(--accent-dark);
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------------- layout / card ---------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 388px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  padding-bottom: 36px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid rgba(219, 206, 193, 0.75);
+  border-radius: var(--radius-lg);
+  padding: 24px 24px 26px;
+  box-shadow: var(--shadow-card);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 20px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.panel { align-self: start; }
+
+.panel-title .ico { color: var(--accent); width: 18px; height: 18px; }
+
+/* ---------------- fields ---------------- */
+
+.field-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  flex: 1 1 120px;
+}
+
+.field.wide { display: block; margin-bottom: 20px; }
+
+.lbl {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.lbl .ico { color: var(--accent); opacity: 0.85; }
+
+.field input[type="number"],
+.field input[type="time"] {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  font-size: 15px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  color: var(--ink);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.field input:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.field em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+input[type="range"] {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: var(--accent);
+  height: 22px;
+}
+
+.mini {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.mini:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------------- chips ---------------- */
+
+.chips-block { margin-bottom: 18px; }
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 9px;
+}
+
+.label .ico { color: var(--accent); opacity: 0.85; }
+
+.label em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.chips button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.chips button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.chips button:active { transform: translateY(0); }
+
+.chips button.on {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 16px -10px rgba(194, 65, 12, 0.9);
+}
+
+.chips.avoid button.on {
+  background: linear-gradient(135deg, #b91c1c 0%, #e0574f 100%);
+  box-shadow: 0 8px 16px -10px rgba(185, 28, 28, 0.9);
+}
+
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  margin: 6px 0 22px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chk input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+/* ---------------- buttons ---------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn:hover { background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
+
+.btn.primary {
+  background: linear-gradient(135deg, #b03a0b 0%, var(--accent) 45%, var(--accent-2) 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 14px 26px -16px rgba(194, 65, 12, 0.95);
+}
+
+.btn.primary:hover {
+  color: #fff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 18px 32px -16px rgba(194, 65, 12, 1);
+}
+
+.btn.primary:active { transform: translateY(0); }
+.btn.primary:disabled { opacity: 0.55; cursor: default; transform: none; filter: none; }
+
+.btn.big {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 16px;
+}
+
+.btn.big .ico { width: 18px; height: 18px; }
+
+.status {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 20px;
+}
+
+.status.warn { color: var(--danger); font-weight: 600; }
+
+/* ---------------- empty / rolling ---------------- */
+
+.result { min-height: 380px; }
+
+.empty-state {
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  animation: riseIn 0.4s ease both;
+}
+
+.empty-bowl {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #fff3e8, #ffe2cd);
+  color: var(--accent);
+  margin-bottom: 8px;
+  box-shadow: inset 0 0 0 1px rgba(194, 65, 12, 0.12);
+}
+
+.empty-bowl .ico { width: 40px; height: 40px; stroke-width: 1.4; }
+
+.empty-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 300px;
+}
+
+.rolling {
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.slot-name {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  min-height: 54px;
+  animation: pulseSoft 0.55s ease-in-out infinite alternate;
+}
+
+.slot-hint { font-size: 13px; color: var(--muted); }
+
+/* ---------------- result ---------------- */
+
+.hero-result {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 28px;
+  border-radius: var(--radius);
+  color: #fff;
+  background: linear-gradient(132deg, #7f2a0e 0%, #c2410c 55%, #ee7529 100%);
+  box-shadow: var(--shadow-pop);
+  animation: popIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.hero-result::after {
+  content: "";
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  right: -110px;
+  top: -190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+}
+
+.hr-main { position: relative; z-index: 1; min-width: 0; }
+
+.hr-kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd9b8;
+  margin-bottom: 6px;
+}
+
+.pick-name {
+  margin: 0 0 8px;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.pick-sub {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  margin-top: 12px;
+}
+
+/* 점수 링 */
+
+.ring {
+  position: relative;
+  width: 98px;
+  height: 98px;
+  flex: 0 0 auto;
+  z-index: 1;
+}
+
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+.ring circle {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.ring .ring-track { stroke: rgba(255, 255, 255, 0.26); }
+
+.ring .ring-value {
+  stroke: #fff;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.ring-label b {
+  font-size: 23px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-label span {
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+/* 통계 pill */
+
+.stat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 4px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 13px;
+}
+
+.pill b {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* 이유 목록 */
+
+.why {
+  list-style: none;
+  margin: 18px 0 4px;
+  padding: 0;
+}
+
+.why li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  border-bottom: 1px dashed var(--line);
+  animation: riseIn 0.38s ease both;
+}
+
+.why li:last-child { border-bottom: none; }
+
+.why-ico {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-top: 1px;
+}
+
+.why-ico .ico { width: 15px; height: 15px; }
+
+.why li:nth-child(1) { animation-delay: 0.05s; }
+.why li:nth-child(2) { animation-delay: 0.1s; }
+.why li:nth-child(3) { animation-delay: 0.15s; }
+.why li:nth-child(4) { animation-delay: 0.2s; }
+.why li:nth-child(5) { animation-delay: 0.25s; }
+.why li:nth-child(6) { animation-delay: 0.3s; }
+
+/* 섹션 제목 */
+
+h3.sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 26px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+h3.sub::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* 대안 카드 */
+
+.alts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 11px;
+}
+
+.alt {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 15px 14px;
+  background: var(--surface-2);
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.alt:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.alt b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-bottom: 3px;
+}
+
+.alt-meta {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.alt-bar {
+  display: block;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.alt-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f0a35a, var(--accent));
+}
+
+.alt-score {
+  position: absolute;
+  top: 11px;
+  right: 13px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 제외 사유 pill */
+
+.reject-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.rpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  background: #faf5f0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+.rpill b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 999px;
+  min-width: 20px;
+  text-align: center;
+  padding: 0 5px;
+}
+
+.rejects { font-size: 13.5px; color: var(--muted); line-height: 2; }
+.rejects b { color: var(--ink); font-weight: 800; }
+
+/* 실패 박스 */
+
+.warn-box {
+  background: linear-gradient(180deg, #fdf0ef, #fdeaea);
+  border: 1px solid #f4cfcc;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  animation: popIn 0.35s ease both;
+}
+
+.warn-box p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--danger);
+  letter-spacing: -0.01em;
+}
+
+.warn-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.9;
+}
+
+/* 액션 */
+
+.actions-row {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.actions-row .btn { flex: 1 1 140px; }
+
+/* ---------------- footer ---------------- */
+
+.foot {
+  padding: 6px 22px 44px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------------- 解压小按钮 ---------------- */
+
+.stress {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 60;
+  background: radial-gradient(circle at 32% 26%, #fffdf8 0%, #ffeedd 58%, #ffddc0 100%);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.95),
+    0 0 0 4px rgba(194, 65, 12, 0.14),
+    0 14px 30px -12px rgba(120, 60, 20, 0.5);
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  background-clip: padding-box;
+  isolation: isolate;   /* 让 multiply 只在按钮内部生效，不会和页面背景混在一起 */
+}
+
+.stress:hover { transform: translateY(-3px); }
+
+.stress:hover {
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.95),
+    0 0 0 4px rgba(194, 65, 12, 0.22),
+    0 18px 34px -12px rgba(120, 60, 20, 0.55);
+}
+
+.stress:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* 图片的白底用 multiply 融进按钮的暖色底，看起来不像贴上去的 */
+.stress-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  transform-origin: 50% 82%;
+}
+
+.stress.beat .stress-face {
+  animation: squish 0.34s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+.stress-count {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: 2px solid #fff;
+  box-shadow: 0 6px 12px -6px rgba(120, 60, 20, 0.8);
+  pointer-events: none;
+}
+
+.stress-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 61;
+}
+
+.stress-pop {
+  position: fixed;
+  bottom: 94px;
+  right: 40px;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  text-shadow:
+    0 2px 0 #fff, 0 -1px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff,
+    0 6px 16px rgba(255, 255, 255, 0.95);
+  animation: stressPop 0.9s cubic-bezier(0.2, 0.75, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes squish {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(0.9, 0.86); }
+  65%  { transform: scale(1.05, 1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes stressPop {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.6); }
+  22%  { opacity: 1; transform: translateY(-4px) scale(1.18); }
+  45%  { opacity: 1; transform: translateY(-14px) scale(1); }
+  100% { opacity: 0; transform: translateY(-46px) scale(0.92); }
+}
+
+@keyframes stressFade {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------------- 애니메이션 ---------------- */
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.965); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pulseSoft {
+  from { opacity: 0.55; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  /* 解压按钮的数字还是要看得见，所以只保留淡入淡出，不做位移 */
+  .stress-pop { animation: stressFade 0.9s ease forwards !important; }
+  .stress.beat .stress-face { animation: none !important; }
+}
+
+/* ---------------- mobile ---------------- */
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+  .hero { padding: 34px 0 30px; }
+  .hero h1 { font-size: 29px; }
+  .hero-inner { flex-direction: column; gap: 18px; }
+  .lang-switch { align-self: flex-start; }
+  .card { padding: 20px 18px 22px; }
+  .hero-result { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
+  .ring { width: 84px; height: 84px; }
+  .pick-name { font-size: 25px; }
+  .slot-name { font-size: 30px; }
+  .actions-row .btn { flex: 1 1 100%; }
+
+  .stress { right: 16px; bottom: 16px; width: 64px; height: 64px; }
+  .stress-pop { bottom: 80px; right: 26px; font-size: 21px; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- 아이콘 모음 -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" /><path d="M12 7.2v5l3.2 1.9" />
+      </symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24">
+        <circle cx="12" cy="13.5" r="7.5" /><path d="M12 9.5v4.2l2.6 1.6" /><path d="M9.2 2.5h5.6" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.4" /><path d="M5.2 20c0-3.8 3-6.4 6.8-6.4s6.8 2.6 6.8 6.4" />
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24">
+        <rect x="3" y="6" width="18" height="13" rx="3.2" /><path d="M3 10.2h18" />
+        <circle cx="16.4" cy="14.8" r="1.15" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M12 21.2s7-6.2 7-11.1a7 7 0 1 0-14 0c0 4.9 7 11.1 7 11.1Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24">
+        <path d="M20.4 13.2 12.6 21 3 11.4V3h8.4l9 9a1.7 1.7 0 0 1 0 1.2Z" />
+        <circle cx="7.6" cy="7.6" r="1.5" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 20.2s-7.6-4.6-7.6-9.6A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.6 3c0 5-7.6 9.6-7.6 9.6Z" />
+      </symbol>
+      <symbol id="i-ban" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" /><path d="M6 6l12 12" />
+      </symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24">
+        <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.4" />
+        <circle cx="8.6" cy="8.6" r="1.3" /><circle cx="15.4" cy="15.4" r="1.3" />
+        <circle cx="15.4" cy="8.6" r="1.3" /><circle cx="8.6" cy="15.4" r="1.3" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8" /><path d="M20.4 4v4.4H16" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M4.5 12.5 9.5 17.5 19.5 6.5" />
+      </symbol>
+      <symbol id="i-bowl" viewBox="0 0 24 24">
+        <path d="M3.2 11.4h17.6a8.8 8.8 0 0 1-17.6 0Z" />
+        <path d="M8.4 8.2c0-1.6 1.5-2.5 1.5-3.9" /><path d="M13.4 8.2c0-1.6 1.5-2.5 1.5-3.9" />
+        <path d="M4.4 20.2h15.2" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow" data-i18n="eyebrow"></p>
+        <h1 data-i18n="title"></h1>
+        <p class="lead" data-i18n="lead"></p>
+      </div>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" lang="zh">中文</button>
+        <button type="button" data-lang="ko" lang="ko">한국어</button>
+        <button type="button" data-lang="en" lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+
+    <section class="card panel">
+      <h2 class="panel-title">
+        <svg class="ico"><use href="#i-dice"></use></svg>
+        <span data-i18n="panelTitle"></span>
+      </h2>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="lbl"><svg class="ico"><use href="#i-clock"></use></svg><span data-i18n="fTime"></span></span>
+          <input type="time" id="fTime" />
+        </label>
+        <label class="field">
+          <span class="lbl"><svg class="ico"><use href="#i-timer"></use></svg><span data-i18n="fRemain"></span></span>
+          <input type="number" id="fRemain" min="20" max="180" step="5" />
+          <em data-i18n="unitMin"></em>
+        </label>
+        <button type="button" class="mini" id="btnNow" data-i18n="btnNow"></button>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="lbl"><svg class="ico"><use href="#i-users"></use></svg><span data-i18n="fParty"></span></span>
+          <input type="number" id="fParty" min="1" max="20" step="1" />
+          <em data-i18n="unitPerson"></em>
+        </label>
+        <label class="field">
+          <span class="lbl"><svg class="ico"><use href="#i-wallet"></use></svg><span data-i18n="fBudget"></span></span>
+          <input type="number" id="fBudget" min="5" max="5000" step="5" />
+          <em id="curLabel">元</em>
+        </label>
+      </div>
+
+      <label class="field wide">
+        <span class="lbl"><svg class="ico"><use href="#i-pin"></use></svg><span id="walkLabel"></span></span>
+        <input type="range" id="fWalk" min="1" max="60" step="1" />
+      </label>
+
+      <div class="chips-block">
+        <span class="label">
+          <svg class="ico"><use href="#i-tag"></use></svg>
+          <span data-i18n="chipsCat"></span>
+          <em data-i18n="chipsCatHint"></em>
+        </span>
+        <div id="catChips" class="chips"></div>
+      </div>
+
+      <div class="chips-block">
+        <span class="label"><svg class="ico"><use href="#i-heart"></use></svg><span data-i18n="chipsLike"></span></span>
+        <div id="likeChips" class="chips"></div>
+      </div>
+
+      <div class="chips-block">
+        <span class="label"><svg class="ico"><use href="#i-ban"></use></svg><span data-i18n="chipsAvoid"></span></span>
+        <div id="avoidChips" class="chips"></div>
+      </div>
+
+      <label class="chk">
+        <input type="checkbox" id="fExclude" />
+        <span id="excludeText"></span>
+      </label>
+
+      <button type="button" class="btn primary big" id="btnPick">
+        <svg class="ico"><use href="#i-dice"></use></svg>
+        <span data-i18n="btnPick"></span>
+      </button>
+
+      <p class="status" id="status" role="status"></p>
+    </section>
+
+    <section class="card result" id="result"></section>
+
+  </main>
+
+  <footer class="wrap foot">
+    <p data-i18n="footer"></p>
+  </footer>
+
+  <button type="button" class="stress" id="stressBtn" aria-label="解压">
+    <img class="stress-face" id="stressFace" alt="" width="256" height="256" />
+    <span class="stress-count" id="stressCount">0</span>
+  </button>
+  <div class="stress-layer" id="stressLayer" aria-hidden="true"></div>
+
+  <script>
+/* ===== data.js ===== */
+/* ===========================================================
+   data.js — 가게 목록 (15곳)
+
+   필드
+     name        가게 이름
+     cat         분류 (자동 수집)
+     price       1인 가격
+     serves      몇 인분 메뉴인지 (기본 1)
+     walk        도보 몇 분            ← 확인된 값
+     open/close  영업 시간             ← 아직 임시값
+     closedDays  쉬는 요일 0=일 … 6=토  ← 아직 임시값
+     seats       최대 몇 명             ← 확인된 값 (없으면 인원 제한 없음)
+     tags        특징 태그
+
+   ✅ walk / seats 는 실제 값으로 반영됨
+   ⚠️ open / close / closedDays 는 아직 추정값입니다
+   =========================================================== */
+
+var RESTAURANTS = [
+
+  /* ---------- 면 / 분식 ---------- */
+  { name: '牛肉面',        cat: '面食',    price: 50,  serves: 1, walk: 10, open: '10:00', close: '21:00', closedDays: [],      seats: 4,  tags: ['汤', '家常', '快'] },
+  { name: '日本拉面',      cat: '面食',    price: 50,  serves: 1, walk: 30, open: '11:00', close: '21:30', closedDays: [],      seats: 4,  tags: ['汤', '家常'] },
+  { name: '包子',          cat: '小吃',    price: 25,  serves: 1, walk: 10, open: '06:30', close: '14:00', closedDays: [],                 tags: ['便宜', '快', '吃得饱'] },
+  { name: '紫菜包饭',      cat: '小吃',    price: 10,  serves: 1, walk: 30, open: '09:00', close: '20:00', closedDays: [],      seats: 4,  tags: ['便宜', '快', '清淡'] },
+
+  /* ---------- 火锅 ---------- */
+  { name: '火锅',          cat: '火锅',    price: 100, serves: 1, walk: 20, open: '11:00', close: '22:00', closedDays: [],      seats: 4,  tags: ['汤', '辣', '多人'] },
+  { name: '重庆火锅',      cat: '火锅',    price: 200, serves: 1, walk: 10, open: '11:00', close: '23:00', closedDays: [],      seats: 4,  tags: ['辣', '汤', '多人', '肉'] },
+  { name: '火锅自助',      cat: '火锅',    price: 150, serves: 1, walk: 20, open: '11:00', close: '22:00', closedDays: [],      seats: 4,  tags: ['辣', '汤', '吃得饱', '多人'] },
+
+  /* ---------- 고기 ---------- */
+  { name: '猪蹄·2人份',    cat: '猪蹄',    price: 150, serves: 2, walk: 20, open: '11:00', close: '21:30', closedDays: [],      seats: 4,  tags: ['肉', '多人'] },
+  { name: '猪蹄·3人份',    cat: '猪蹄',    price: 133, serves: 3, walk: 20, open: '11:00', close: '21:30', closedDays: [],      seats: 4,  tags: ['肉', '多人'] },
+  { name: '烤肉',          cat: '烤肉',    price: 110, serves: 1, walk: 20, open: '17:00', close: '23:00', closedDays: [],      seats: 4,  tags: ['肉', '多人'] },
+
+  /* ---------- 기타 ---------- */
+  { name: '麻辣烫',        cat: '麻辣烫',  price: 50,  serves: 1, walk: 10, open: '11:00', close: '21:00', closedDays: [],      seats: 4,  tags: ['辣', '汤', '快'] },
+  { name: '烤串麻辣烫',    cat: '烤串',    price: 200, serves: 1, walk: 30, open: '11:00', close: '23:00', closedDays: [],      seats: 4,  tags: ['辣', '汤', '肉', '多人'] },
+  { name: '寿司',          cat: '日料',    price: 150, serves: 1, walk: 50, open: '11:30', close: '21:30', closedDays: [],      seats: 4,  tags: ['清淡', '生食'] },
+  { name: '中餐',          cat: '中餐',    price: 50,  serves: 1, walk: 10, open: '10:00', close: '20:30', closedDays: [],      seats: 4,  tags: ['家常', '快', '便宜'] },
+  { name: '自助餐(午市)',  cat: '自助餐',  price: 100, serves: 1, walk: 20, open: '11:00', close: '14:00', closedDays: [0, 6],  seats: 4,  tags: ['吃得饱', '午市'] },
+  { name: '食堂',          cat: '食堂',    price: 25,  serves: 1, walk: 5,  open: '11:00', close: '19:00', closedDays: [0, 6],                tags: ['便宜', '快', '吃得饱'] }
+];
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = RESTAURANTS;
+}
+
+</script>
+  <script>
+/* ===== img-data.js ===== */
+/* 自动生成，不要手改。
+   由 make-images.py 从三张原图裁成 1:1 并压缩后写入。
+   作用：把解压按钮的三张姿势图以 base64 内置，
+   这样单文件版就不用带外部图片文件。
+*/
+
+var STRESS_IMAGES = [
+  "data:image/jpeg;base64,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",
+  "data:image/jpeg;base64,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",
+  "data:image/jpeg;base64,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"
+];
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = STRESS_IMAGES;
+}
+
+</script>
+  <script>
+/* ===== logic.js ===== */
+/* ===========================================================
+   logic.js — 今天吃什么 : 筛选 / 打分 / 加权随机 / 解释
+   只放纯函数，不碰 DOM。浏览器和 Node 都能跑。
+   =========================================================== */
+
+/* 分类和标签默认从数据里自动收集，下面的常量只作兜底 */
+var CATEGORIES = ['한식', '중식', '일식', '분식', '양식', '아시안', '패스트푸드', '카페'];
+var TAG_OPTIONS = ['매운맛', '국물', '기름진', '해산물', '고기', '가벼움', '빠름', '가성비', '단체석', '혼밥'];
+
+var MEAL_MINUTES = 30;   /* 吃饭本身占用的时间 */
+var RECENT_DAYS = 3;     /* 默认：3 天内吃过的不再推荐 */
+
+/* 语言相关的东西全部搬去 i18n.js 了。
+   这里只输出「数字和 code」，不输出任何一句人话——
+   这样同一套计算逻辑才能同时喂给中文/韩文/英文界面。 */
+
+/* ---------- 从数据推导可选分类 / 标签 ---------- */
+
+function collectCategories(stores) {
+  var seen = {}, out = [];
+  stores.forEach(function (s) {
+    if (s.cat && !seen[s.cat]) { seen[s.cat] = 1; out.push(s.cat); }
+  });
+  return out.length ? out : CATEGORIES.slice();
+}
+
+function collectTags(stores) {
+  var seen = {}, out = [];
+  stores.forEach(function (s) {
+    (s.tags || []).forEach(function (t) {
+      if (!seen[t]) { seen[t] = 1; out.push(t); }
+    });
+  });
+  return out.length ? out : TAG_OPTIONS.slice();
+}
+
+/* ---------- 基础工具 ---------- */
+
+function isNum(v) { return typeof v === 'number' && isFinite(v); }
+function hasHours(st) { return !!(st.open && st.close); }
+function walkOf(st) { return isNum(st.walk) ? st.walk : 0; }
+
+function toMinutes(hhmm) {
+  var p = String(hhmm).split(':');
+  return Number(p[0]) * 60 + Number(p[1] || 0);
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+/* 现在这个时刻在营业时间内吗（含跨零点） */
+function isOpenAt(store, minutes) {
+  if (store.open === '24H') return true;
+  var o = toMinutes(store.open);
+  var c = toMinutes(store.close);
+  if (c > o) return minutes >= o && minutes < c;
+  return minutes >= o || minutes < c;
+}
+
+function daysSinceEaten(name, history, now) {
+  var last = null;
+  for (var i = 0; i < history.length; i++) {
+    if (history[i].name === name) {
+      if (last === null || history[i].ts > last) last = history[i].ts;
+    }
+  }
+  if (last === null) return null;
+  return (now - last) / 86400000;
+}
+
+/* ---------- 条件默认值 ---------- */
+
+function defaultConditions() {
+  return {
+    minutes: null,
+    remainingMin: 90,
+    budget: 100,
+    party: 4,
+    maxWalk: 20,
+    cats: [],
+    avoid: [],
+    like: [],
+    excludeRecent: true,
+    recentDays: RECENT_DAYS,
+    history: []
+  };
+}
+
+/* ---------- 第一层：硬筛选 ---------- */
+
+/* 只留 code，具体怎么显示由界面层按语言决定 */
+var REJECT_CODES = ['HOLIDAY', 'NOT_OPEN', 'CAT', 'PRICE', 'WALK', 'SEATS', 'SERVES', 'TIME', 'AVOID', 'RECENT'];
+
+function evaluate(stores, cond, now) {
+  now = now || Date.now();
+  var d = new Date(now);
+  var weekday = d.getDay();
+  var minutes = (cond.minutes == null) ? d.getHours() * 60 + d.getMinutes() : cond.minutes;
+
+  var passed = [];
+  var rejected = [];
+  var reasonCount = {};
+
+  function reject(store, code, extra) {
+    rejected.push({ store: store, code: code, extra: extra || null });
+    reasonCount[code] = (reasonCount[code] || 0) + 1;
+  }
+
+  stores.forEach(function (st) {
+    if (st.closedDays && st.closedDays.indexOf(weekday) >= 0) { reject(st, 'HOLIDAY'); return; }
+    if (hasHours(st) && !isOpenAt(st, minutes)) { reject(st, 'NOT_OPEN'); return; }
+    if (cond.cats.length && cond.cats.indexOf(st.cat) < 0) { reject(st, 'CAT'); return; }
+
+    if (st.price > cond.budget) { reject(st, 'PRICE', st.price - cond.budget); return; }
+
+    if (isNum(st.walk) && st.walk > cond.maxWalk) { reject(st, 'WALK', st.walk - cond.maxWalk); return; }
+    if (isNum(st.seats) && st.seats < cond.party) { reject(st, 'SEATS'); return; }
+    if (isNum(st.serves) && st.serves > cond.party) { reject(st, 'SERVES', st.serves); return; }
+
+    var need = walkOf(st) * 2 + MEAL_MINUTES;
+    if (need > cond.remainingMin) { reject(st, 'TIME', need - cond.remainingMin); return; }
+
+    if (cond.avoid.length) {
+      for (var i = 0; i < cond.avoid.length; i++) {
+        if ((st.tags || []).indexOf(cond.avoid[i]) >= 0) { reject(st, 'AVOID', cond.avoid[i]); return; }
+      }
+    }
+
+    var last = daysSinceEaten(st.name, cond.history || [], now);
+    if (cond.excludeRecent && last !== null && last <= cond.recentDays) {
+      reject(st, 'RECENT', Math.floor(last));
+      return;
+    }
+
+    passed.push({ store: st, last: last });
+  });
+
+  return {
+    passed: passed,
+    rejected: rejected,
+    reasonCount: reasonCount,
+    context: { weekday: weekday, minutes: minutes, now: now }
+  };
+}
+
+/* ---------- 第二层：打分 ---------- */
+
+/* 价格余量 40% + 距离 35% + 口味标签 25%，最近吃过最多扣 0.35 */
+var W_PRICE = 0.40;
+var W_WALK = 0.35;
+var W_TAG = 0.25;
+var P_RECENT = 0.35;
+
+/*
+  价格不是「越便宜越好」。
+  预算的 65% 左右最舒服：太便宜容易吃不饱，贴着预算上限又有点肉疼。
+  这条曲线是 1 - |比例 - 0.65| / 0.65，峰值在 65%。
+  （早先的写法是 (预算-价格)/预算，结果 10 块钱的店永远排第一。）
+*/
+var PRICE_SWEET = 0.65;
+
+function scoreOf(entry, cond) {
+  var st = entry.store;
+
+  var priceScore = 0.5;
+  if (cond.budget > 0) {
+    var ratio = st.price / cond.budget;
+    priceScore = clamp(1 - Math.abs(ratio - PRICE_SWEET) / PRICE_SWEET, 0, 1);
+  }
+
+  var walkScore = 0.5;
+  if (isNum(st.walk) && cond.maxWalk > 0) walkScore = clamp(1 - st.walk / cond.maxWalk, 0, 1);
+
+  var tagScore = 0.5;
+  if (cond.like && cond.like.length) {
+    var hit = 0;
+    var tags = st.tags || [];
+    for (var i = 0; i < cond.like.length; i++) {
+      if (tags.indexOf(cond.like[i]) >= 0) hit += 1;
+    }
+    tagScore = hit / cond.like.length;
+  }
+
+  var base = W_PRICE * priceScore + W_WALK * walkScore + W_TAG * tagScore;
+
+  var penalty = 0;
+  if (entry.last !== null && entry.last !== undefined) {
+    penalty = P_RECENT * clamp((cond.recentDays - entry.last) / cond.recentDays, 0, 1);
+  }
+
+  return {
+    total: clamp(base - penalty, 0.05, 1),
+    base: base,
+    penalty: penalty,
+    parts: { price: priceScore, walk: walkScore, tag: tagScore }
+  };
+}
+
+/* ---------- 第三层：加权随机 ---------- */
+
+function weightOf(score) {
+  var t = (typeof score === 'number') ? score : score.total;
+  if (!(t > 0)) return 0;
+  return Math.pow(t, 3);
+}
+
+/*
+  entries: [{ store, score:{ total } }]
+  注意：这里必须把 score 对象取出来传，不能把整个 entry 传进去。
+        （之前传错，权重全变 NaN，结果每次都抽中分数最低的那家。）
+*/
+function weightedPick(entries, rng) {
+  rng = rng || Math.random;
+
+  var weights = [];
+  var total = 0;
+  var i;
+  for (i = 0; i < entries.length; i++) {
+    var w = weightOf(entries[i].score);
+    weights.push(w);
+    total += w;
+  }
+
+  if (!(total > 0)) return entries[Math.floor(rng() * entries.length)];
+
+  var r = rng() * total;
+  for (i = 0; i < entries.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return entries[i];
+  }
+  return entries[entries.length - 1];
+}
+
+/* ---------- 主流程 ---------- */
+
+function decide(stores, cond, rng, now) {
+  var ev = evaluate(stores, cond, now);
+
+  var scored = ev.passed.map(function (entry) {
+    return { store: entry.store, last: entry.last, score: scoreOf(entry, cond) };
+  });
+
+  scored.sort(function (a, b) { return b.score.total - a.score.total; });
+
+  var picked = scored.length ? weightedPick(scored, rng) : null;
+  var alternatives = scored.filter(function (e) { return e !== picked; }).slice(0, 2);
+
+  return {
+    picked: picked,
+    alternatives: alternatives,
+    candidates: scored,
+    rejected: ev.rejected,
+    reasonCount: ev.reasonCount,
+    context: ev.context,
+    relaxed: scored.length ? [] : relaxPlan(stores, cond, now)
+  };
+}
+
+/* ---------- 一个都选不出来时：放宽哪一条能出结果 ---------- */
+
+var RELAX_STEPS = [
+  { key: 'recent', apply: function (c) { var n = clone(c); n.excludeRecent = false; return n; } },
+  { key: 'serves', apply: function (c) { var n = clone(c); n.party = 1; return n; } },
+  { key: 'walk', apply: function (c) { var n = clone(c); n.maxWalk = c.maxWalk + 5; return n; } },
+  { key: 'price', apply: function (c) { var n = clone(c); n.budget = c.budget + 20; return n; } },
+  { key: 'time', apply: function (c) { var n = clone(c); n.remainingMin = c.remainingMin + 20; return n; } },
+  { key: 'cat', apply: function (c) { var n = clone(c); n.cats = []; return n; } },
+  { key: 'avoid', apply: function (c) { var n = clone(c); n.avoid = []; return n; } },
+  { key: 'seats', apply: function (c) { var n = clone(c); n.party = 1; return n; } }
+];
+
+function clone(c) {
+  var n = {};
+  for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) n[k] = c[k];
+  return n;
+}
+
+function relaxPlan(stores, cond, now) {
+  var out = [];
+  RELAX_STEPS.forEach(function (step) {
+    var ev = evaluate(stores, step.apply(cond), now);
+    if (ev.passed.length > 0) {
+      out.push({ key: step.key, count: ev.passed.length });
+    }
+  });
+  return out;
+}
+
+/* ---------- 解释用的「事实」 ----------
+   注意：这里只回传数字和 code，不拼句子。
+   界面层拿到这些数字后，按当前语言拼成人话。 */
+
+function factsOf(entry, cond) {
+  var st = entry.store;
+  var tags = st.tags || [];
+
+  var matched = [];
+  (cond.like || []).forEach(function (t) {
+    if (tags.indexOf(t) >= 0) matched.push(t);
+  });
+
+  return {
+    walk: isNum(st.walk) ? st.walk : null,
+    cat: st.cat,
+    price: st.price,
+    budget: cond.budget,
+    spare: cond.budget - st.price,
+    serves: isNum(st.serves) ? st.serves : 1,
+    needMinutes: walkOf(st) * 2 + MEAL_MINUTES,
+    remaining: cond.remainingMin,
+    matchedTags: matched,
+    lastDays: (entry.last === null || entry.last === undefined) ? null : Math.floor(entry.last)
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    MEAL_MINUTES: MEAL_MINUTES,
+    RECENT_DAYS: RECENT_DAYS,
+    toMinutes: toMinutes,
+    isOpenAt: isOpenAt,
+    daysSinceEaten: daysSinceEaten,
+    defaultConditions: defaultConditions,
+    evaluate: evaluate,
+    scoreOf: scoreOf,
+    weightedPick: weightedPick,
+    decide: decide,
+    relaxPlan: relaxPlan,
+    factsOf: factsOf,
+    collectCategories: collectCategories,
+    collectTags: collectTags,
+    REJECT_CODES: REJECT_CODES
+  };
+}
+
+</script>
+  <script>
+/* ===== i18n.js ===== */
+/* ===========================================================
+   i18n.js — 中 / 한 / EN 三语字典
+   界面文案 + 店铺名 / 分类 / 标签 的翻译都在这里。
+   商店数据本身始终用中文原名作 key，翻译只影响显示。
+   =========================================================== */
+
+var I18n = (function () {
+  'use strict';
+
+  var LANGS = ['zh', 'ko', 'en'];
+
+  /* ---------------- 界面文案 ---------------- */
+
+  var STR = {
+    zh: {
+      eyebrow: '操作系统课程项目 · Vibe Coding',
+      title: '今天吃什么',
+      lead: '「随便」是最难回答的。填几个条件，帮你选一家，并告诉你为什么是它。',
+      panelTitle: '条件',
+      fTime: '现在时间',
+      fRemain: '剩余时间',
+      unitMin: '分钟',
+      fParty: '几人',
+      unitPerson: '人',
+      fBudget: '人均预算',
+      fWalk: '步行上限',
+      btnNow: '现在',
+      chipsCat: '分类',
+      chipsCatHint: '不选就是全部',
+      chipsLike: '想吃的',
+      chipsAvoid: '不想吃的',
+      chkExclude: '最近 {n} 天内吃过的不再推荐',
+      btnPick: '帮我选',
+      emptyTitle: '条件填好，按「帮我选」',
+      emptyDesc: '按营业时间、预算、座位、距离筛出候选，再按得分加权随机。',
+      rollingHint: '从 {n} 个候选里挑',
+      scoreLabel: '得分',
+      lastNone: '无记录',
+      lastDays: '{n} 天前',
+      metaLine: '{party} 人 · {time} 出发 · 从 {n} 个候选里选',
+      resultKicker: '帮你选了',
+      statCandidates: '候选',
+      statRejected: '剔除',
+      eatenBefore: '上次吃是 {n} 天前',
+      eatenNever: '还没吃过',
+      altsTitle: '备选',
+      rejectsTitle: '其他家为什么落选',
+      rejectsNone: '没有被剔除的店。',
+      btnAgain: '再选一次',
+      btnDecide: '就这家',
+      btnDecided: '已记录',
+      statusDecided: '已记录 {name}，接下来 {days} 天内不会再推荐它。',
+      statusNone: '没有符合条件的店，看看下面的建议。',
+      nomatchTitle: '没有符合条件的店',
+      relaxTitle: '这样放宽就能选出结果',
+      relaxNone: '单独放宽任何一条都不够，得同时放宽几条。',
+      whyWalk: '步行 {n} 分钟',
+      whyWalkUnknown: '步行时间未知',
+      whyPrice: '人均 {price} —— 预算 {budget}，还剩 {spare}',
+      whyServes: '{n} 人份套餐',
+      whyTime: '往返加吃饭约 {n} 分钟（剩余 {m} 分钟）',
+      whyTags: '你点名的口味：{list}',
+      whyLastDays: '上次吃是 {n} 天前',
+      whyLastNone: '没有记录 —— 好久没吃了',
+      footer: '输入和记录只存在这个浏览器里（localStorage），不会上传到任何服务器。',
+      stressLabel: '点一下解压',
+
+      rHoliday: '今天休息',
+      rNotOpen: '现在不在营业时间',
+      rCat: '不是所选分类',
+      rPrice: '超出人均预算',
+      rWalk: '超过步行上限',
+      rSeats: '座位不够',
+      rServes: '人数不匹配',
+      rTime: '剩余时间不够',
+      rAvoid: '含有要避开的标签',
+      rRecent: '最近吃过',
+
+      xRecent: '关掉「最近吃过排除」',
+      xServes: '放开套餐人数限制',
+      xWalk: '步行上限加 5 分钟',
+      xPrice: '预算加 20',
+      xTime: '剩余时间加 20 分钟',
+      xCat: '取消分类选择',
+      xAvoid: '取消避开的标签',
+      xSeats: '放开座位条件'
+    },
+
+    ko: {
+      eyebrow: '운영체제 프로젝트 · Vibe Coding',
+      title: '오늘 뭐 먹지',
+      lead: '“아무거나”가 제일 어렵습니다. 조건 몇 개만 넣으면 한 곳을 골라 주고, 왜 그 집인지도 알려 줍니다.',
+      panelTitle: '조건',
+      fTime: '지금 시각',
+      fRemain: '남은 시간',
+      unitMin: '분',
+      fParty: '몇 명',
+      unitPerson: '명',
+      fBudget: '1인 예산',
+      fWalk: '도보 상한',
+      btnNow: '지금',
+      chipsCat: '분류',
+      chipsCatHint: '안 고르면 전체',
+      chipsLike: '당기는 것',
+      chipsAvoid: '피할 것',
+      chkExclude: '최근 {n}일 안에 먹은 곳은 빼기',
+      btnPick: '골라 줘',
+      emptyTitle: '조건을 넣고 「골라 줘」를 눌러 보세요',
+      emptyDesc: '영업시간·예산·자리·거리로 후보를 걸러 낸 뒤, 점수에 따라 뽑습니다.',
+      rollingHint: '후보 {n}곳에서 고르는 중',
+      scoreLabel: '점수',
+      lastNone: '기록 없음',
+      lastDays: '{n}일 전',
+      metaLine: '{party}명 · {time} 출발 · 후보 {n}곳 중에서',
+      resultKicker: '골랐습니다',
+      statCandidates: '후보',
+      statRejected: '제외',
+      eatenBefore: '마지막으로 먹은 지 {n}일 전',
+      eatenNever: '아직 안 먹어 봄',
+      altsTitle: '대안',
+      rejectsTitle: '왜 나머지는 빠졌나',
+      rejectsNone: '걸러진 곳이 없습니다.',
+      btnAgain: '다시 골라',
+      btnDecide: '여기로 결정',
+      btnDecided: '기록됨',
+      statusDecided: '{name} 으로 기록했습니다. {days}일 동안은 후보에서 빠집니다.',
+      statusNone: '조건에 맞는 곳이 없습니다. 아래 제안을 보세요.',
+      nomatchTitle: '조건에 맞는 집이 없습니다',
+      relaxTitle: '이렇게 풀면 후보가 생깁니다',
+      relaxNone: '한 조건만 풀어서는 부족합니다. 여러 개를 함께 풀어야 합니다.',
+      whyWalk: '도보 {n}분',
+      whyWalkUnknown: '도보 시간 정보 없음',
+      whyPrice: '1인 {price} — 예산 {budget}에서 {spare} 남음',
+      whyServes: '{n}인 세트 메뉴',
+      whyTime: '왕복 + 식사 약 {n}분 (남은 시간 {m}분)',
+      whyTags: '당긴다고 고른 특징: {list}',
+      whyLastDays: '마지막으로 먹은 지 {n}일 전',
+      whyLastNone: '최근 기록 없음 — 오랜만',
+      footer: '입력값과 기록은 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내는 데이터는 없습니다.',
+      stressLabel: '눌러서 스트레스 풀기',
+
+      rHoliday: '오늘 휴무',
+      rNotOpen: '지금 영업 시간 아님',
+      rCat: '고른 분류가 아님',
+      rPrice: '1인 예산 초과',
+      rWalk: '도보 상한 초과',
+      rSeats: '자리 부족',
+      rServes: '인원이 안 맞음',
+      rTime: '남은 시간이 모자람',
+      rAvoid: '피하려는 특징 포함',
+      rRecent: '최근에 먹은 곳',
+
+      xRecent: '최근에 먹은 곳 제외를 끄면',
+      xServes: '인원 조건을 풀면',
+      xWalk: '도보 상한을 5분 늘리면',
+      xPrice: '예산을 20 늘리면',
+      xTime: '남은 시간을 20분 늘리면',
+      xCat: '분류 선택을 풀면',
+      xAvoid: '피하는 특징을 풀면',
+      xSeats: '자리 조건을 풀면'
+    },
+
+    en: {
+      eyebrow: 'Operating Systems project · Vibe Coding',
+      title: 'What should I eat?',
+      lead: '“Anything” is the hardest answer. Set a few filters and it picks one place — and tells you why.',
+      panelTitle: 'Filters',
+      fTime: 'Time now',
+      fRemain: 'Time left',
+      unitMin: 'min',
+      fParty: 'People',
+      unitPerson: 'pax',
+      fBudget: 'Budget / person',
+      fWalk: 'Max walk',
+      btnNow: 'Now',
+      chipsCat: 'Category',
+      chipsCatHint: 'all if empty',
+      chipsLike: 'Craving',
+      chipsAvoid: 'Avoid',
+      chkExclude: 'Skip places eaten in the last {n} days',
+      btnPick: 'Pick one',
+      emptyTitle: 'Set your filters, then hit “Pick one”',
+      emptyDesc: 'It filters by hours, budget, seats and distance, then draws weighted by score.',
+      rollingHint: 'Choosing from {n} candidates',
+      scoreLabel: 'Score',
+      lastNone: 'no record',
+      lastDays: '{n}d ago',
+      metaLine: '{party} pax · leaving at {time} · picking from {n}',
+      resultKicker: 'Picked for you',
+      statCandidates: 'in the pool',
+      statRejected: 'filtered out',
+      eatenBefore: 'Last eaten {n} days ago',
+      eatenNever: 'Not eaten yet',
+      altsTitle: 'Alternatives',
+      rejectsTitle: 'Why the others were dropped',
+      rejectsNone: 'Nothing was filtered out.',
+      btnAgain: 'Pick again',
+      btnDecide: 'Take it',
+      btnDecided: 'Saved',
+      statusDecided: 'Saved {name}. It will not be suggested for {days} days.',
+      statusNone: 'Nothing matches. See the suggestions below.',
+      nomatchTitle: 'Nothing matches your filters',
+      relaxTitle: 'Relaxing one of these would give you options',
+      relaxNone: 'Relaxing a single condition is not enough — several need to go.',
+      whyWalk: '{n} min walk',
+      whyWalkUnknown: 'walk time unknown',
+      whyPrice: '{price} per person — {budget} budget leaves {spare}',
+      whyServes: 'set for {n} people',
+      whyTime: 'Round trip + meal ≈ {n} min (you have {m})',
+      whyTags: 'Matches what you asked for: {list}',
+      whyLastDays: 'Last eaten {n} days ago',
+      whyLastNone: 'No record — it has been a while',
+      footer: 'Inputs and history stay in this browser (localStorage). Nothing is sent to a server.',
+      stressLabel: 'Tap to de-stress',
+
+      rHoliday: 'Closed today',
+      rNotOpen: 'Not open now',
+      rCat: 'Other category',
+      rPrice: 'Over budget',
+      rWalk: 'Too far to walk',
+      rSeats: 'Not enough seats',
+      rServes: 'Wrong party size',
+      rTime: 'Not enough time',
+      rAvoid: 'Has an avoided tag',
+      rRecent: 'Eaten recently',
+
+      xRecent: 'Turning off the recent-meal filter',
+      xServes: 'Dropping the set-size rule',
+      xWalk: '+5 min walk limit',
+      xPrice: '+20 budget',
+      xTime: '+20 min time',
+      xCat: 'Clearing the category',
+      xAvoid: 'Clearing avoided tags',
+      xSeats: 'Dropping the seat rule'
+    }
+  };
+
+  /* ---------------- 数据翻译（中文原名 → 韩/英） ---------------- */
+
+  var STORE = {
+    '牛肉面': { ko: '소고기 국수', en: 'Beef noodles' },
+    '日本拉面': { ko: '일본 라멘', en: 'Japanese ramen' },
+    '包子': { ko: '바오즈', en: 'Steamed buns' },
+    '紫菜包饭': { ko: '김밥', en: 'Gimbap' },
+    '火锅': { ko: '훠궈', en: 'Hotpot' },
+    '重庆火锅': { ko: '충칭 훠궈', en: 'Chongqing hotpot' },
+    '火锅自助': { ko: '훠궈 뷔페', en: 'Hotpot buffet' },
+    '猪蹄·2人份': { ko: '족발 (2인분)', en: "Pig's feet (for 2)" },
+    '猪蹄·3人份': { ko: '족발 (3인분)', en: "Pig's feet (for 3)" },
+    '烤肉': { ko: '고기구이', en: 'BBQ' },
+    '麻辣烫': { ko: '마라탕', en: 'Malatang' },
+    '烤串麻辣烫': { ko: '꼬치 마라탕', en: 'Skewers & Malatang' },
+    '寿司': { ko: '초밥', en: 'Sushi' },
+    '中餐': { ko: '중식', en: 'Chinese food' },
+    '自助餐(午市)': { ko: '뷔페 (점심)', en: 'Buffet (lunch)' },
+    '食堂': { ko: '학식당', en: 'Canteen' }
+  };
+
+  var CAT = {
+    '面食': { ko: '면류', en: 'Noodles' },
+    '小吃': { ko: '분식', en: 'Snacks' },
+    '火锅': { ko: '훠궈', en: 'Hotpot' },
+    '猪蹄': { ko: '족발', en: "Pig's feet" },
+    '烤肉': { ko: '고기구이', en: 'BBQ' },
+    '麻辣烫': { ko: '마라탕', en: 'Malatang' },
+    '烤串': { ko: '꼬치구이', en: 'Skewers' },
+    '日料': { ko: '일식', en: 'Japanese' },
+    '中餐': { ko: '중식', en: 'Chinese' },
+    '自助餐': { ko: '뷔페', en: 'Buffet' },
+    '食堂': { ko: '학식', en: 'Canteen' }
+  };
+
+  var TAG = {
+    '汤': { ko: '국물', en: 'Soup' },
+    '家常': { ko: '가정식', en: 'Homey' },
+    '快': { ko: '빠름', en: 'Quick' },
+    '便宜': { ko: '저렴', en: 'Cheap' },
+    '吃得饱': { ko: '든든함', en: 'Filling' },
+    '清淡': { ko: '담백', en: 'Light' },
+    '辣': { ko: '매운맛', en: 'Spicy' },
+    '多人': { ko: '단체', en: 'Group' },
+    '肉': { ko: '고기', en: 'Meat' },
+    '生食': { ko: '날것', en: 'Raw' },
+    '午市': { ko: '점심한정', en: 'Lunch only' }
+  };
+
+  var CURRENCY = { zh: '元', ko: '위안', en: 'CNY' };
+
+  /* ---------------- 运行时 ---------------- */
+
+  var lang = 'zh';
+
+  function setLang(l) {
+    if (LANGS.indexOf(l) >= 0) lang = l;
+    return lang;
+  }
+
+  function getLang() { return lang; }
+
+  function t(key, vars) {
+    var s = (STR[lang] && STR[lang][key] != null) ? STR[lang][key]
+      : (STR.zh[key] != null ? STR.zh[key] : key);
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        s = s.split('{' + k + '}').join(String(vars[k]));
+      });
+    }
+    return s;
+  }
+
+  function tr(dict, key) {
+    if (lang === 'zh') return key;
+    var e = dict[key];
+    if (!e) return key;
+    return e[lang] || key;
+  }
+
+  function trStore(name) { return tr(STORE, name); }
+  function trCat(cat) { return tr(CAT, cat); }
+  function trTag(tag) { return tr(TAG, tag); }
+
+  function currency() { return CURRENCY[lang] || '元'; }
+
+  function money(n) { return Math.round(n).toLocaleString('en-US'); }
+
+  return {
+    LANGS: LANGS,
+    setLang: setLang,
+    getLang: getLang,
+    t: t,
+    trStore: trStore,
+    trCat: trCat,
+    trTag: trTag,
+    currency: currency,
+    money: money,
+    /* テスト用：辞書そのものを見られるようにしておく */
+    raw: { STR: STR, STORE: STORE, CAT: CAT, TAG: TAG }
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = I18n;
+}
+
+</script>
+  <script>
+/* ===== stress.js ===== */
+/* ===========================================================
+   stress.js — 右下角解压按钮
+   点一下：姿势换一张、数字 +1、弹一个当前累计数。
+   计数存在 localStorage，关掉再开还在。
+   =========================================================== */
+
+(function () {
+  'use strict';
+
+  var KEY = 'eat.stress.v1';
+
+  var count = 0;
+  var btn, face, countEl, layer;
+
+  function load() {
+    try {
+      var v = parseInt(localStorage.getItem(KEY), 10);
+      return (isNaN(v) || v < 0) ? 0 : v;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, String(count)); } catch (e) { /* ignore */ }
+  }
+
+  function paint() {
+    countEl.textContent = String(count);
+
+    if (typeof STRESS_IMAGES !== 'undefined' && STRESS_IMAGES.length) {
+      face.src = STRESS_IMAGES[count % STRESS_IMAGES.length];
+    }
+  }
+
+  /* 弹出来的数字 = 当前累计点击数 */
+  function makePop() {
+    var el = document.createElement('span');
+    el.className = 'stress-pop';
+    el.textContent = String(count);
+    el.style.right = (28 + Math.random() * 30) + 'px';
+    layer.appendChild(el);
+
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 940);
+  }
+
+  function bump() {
+    count += 1;
+    save();
+    paint();
+    makePop();
+
+    /* 重新触发一次挤压动画 */
+    btn.classList.remove('beat');
+    void btn.offsetWidth;
+    btn.classList.add('beat');
+  }
+
+  function label() {
+    var text = I18n.t('stressLabel');
+    btn.setAttribute('aria-label', text);
+    btn.setAttribute('title', text);
+  }
+
+  function init() {
+    btn = document.getElementById('stressBtn');
+    if (!btn) return;
+
+    face = document.getElementById('stressFace');
+    countEl = document.getElementById('stressCount');
+    layer = document.getElementById('stressLayer');
+
+    count = load();
+    paint();
+    label();
+
+    btn.addEventListener('click', bump);
+
+    /* 语言切换时把 aria-label 也跟着换掉 */
+    document.addEventListener('dsh:langchange', label);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+  <script>
+/* ===== app.js ===== */
+/* ===========================================================
+   app.js — 今天吃什么 : 界面状态 / 渲染 / 三语切换
+   计算交给 logic.js，文案交给 i18n.js，这里只负责把它们接起来。
+   =========================================================== */
+
+(function () {
+  'use strict';
+
+  var LANG_KEY = 'eat.lang.v1';
+  var HIST_KEY = 'eat.history.v3';
+  var COND_KEY = 'eat.cond.v3';
+
+  /* 分类 / 标签从数据里自动收集（显示时再按语言翻译） */
+  var CATEGORIES = collectCategories(RESTAURANTS);
+  var TAG_OPTIONS = collectTags(RESTAURANTS);
+
+  /* 剔除原因的 code → 文案 key */
+  var CODE_KEY = {
+    HOLIDAY: 'rHoliday', NOT_OPEN: 'rNotOpen', CAT: 'rCat', PRICE: 'rPrice',
+    WALK: 'rWalk', SEATS: 'rSeats', SERVES: 'rServes', TIME: 'rTime',
+    AVOID: 'rAvoid', RECENT: 'rRecent'
+  };
+
+  /* 放宽建议的 key → 文案 key */
+  var RELAX_KEY = {
+    recent: 'xRecent', serves: 'xServes', walk: 'xWalk', price: 'xPrice',
+    time: 'xTime', cat: 'xCat', avoid: 'xAvoid', seats: 'xSeats'
+  };
+
+  var cond = null;
+  var history = [];
+  var lastDecision = null;
+  var lastCond = null;
+  var lastMode = 'empty';   /* empty | rolling | result | nomatch */
+  var rollTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+
+  function money(n) { return I18n.money(n); }
+  function cur() { return I18n.currency(); }
+  function t(k, v) { return I18n.t(k, v); }
+
+  /* ---------- 状态存取 ---------- */
+
+  function defaultCond() {
+    var d = new Date();
+    return {
+      timeStr: two(d.getHours()) + ':' + two(d.getMinutes()),
+      remainingMin: 90,
+      party: 4,
+      budget: 100,
+      maxWalk: 20,
+      cats: [],
+      like: [],
+      avoid: [],
+      excludeRecent: true,
+      recentDays: 3
+    };
+  }
+
+  function loadCond() {
+    try {
+      var raw = localStorage.getItem(COND_KEY);
+      if (!raw) return defaultCond();
+      var s = JSON.parse(raw);
+      var base = defaultCond();
+      if (!s || typeof s !== 'object') return base;
+
+      return {
+        timeStr: /^\d{2}:\d{2}$/.test(s.timeStr) ? s.timeStr : base.timeStr,
+        remainingMin: clamp(s.remainingMin, 20, 180),
+        party: clamp(s.party, 1, 20),
+        budget: clamp(s.budget, 5, 5000),
+        maxWalk: clamp(s.maxWalk, 1, 60),
+        cats: Array.isArray(s.cats) ? s.cats.filter(function (c) { return CATEGORIES.indexOf(c) >= 0; }) : [],
+        like: Array.isArray(s.like) ? s.like.filter(function (x) { return TAG_OPTIONS.indexOf(x) >= 0; }) : [],
+        avoid: Array.isArray(s.avoid) ? s.avoid.filter(function (x) { return TAG_OPTIONS.indexOf(x) >= 0; }) : [],
+        excludeRecent: s.excludeRecent !== false,
+        recentDays: clamp(s.recentDays == null ? 3 : s.recentDays, 1, 7)
+      };
+    } catch (e) {
+      return defaultCond();
+    }
+  }
+
+  function saveCond() {
+    try { localStorage.setItem(COND_KEY, JSON.stringify(cond)); } catch (e) { /* ignore */ }
+  }
+
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(HIST_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (x) { return x && typeof x.name === 'string' && typeof x.ts === 'number'; });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistory() {
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(history.slice(-200))); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- 静态文案 ---------- */
+
+  function applyStatic() {
+    document.documentElement.lang = I18n.getLang();
+
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    }
+
+    var curLabel = $('curLabel');
+    if (curLabel) curLabel.textContent = cur();
+
+    document.title = t('title');
+
+    /* 通知其他小部件（比如右下角解压按钮）跟着换语言 */
+    document.dispatchEvent(new CustomEvent('dsh:langchange', {
+      detail: { lang: I18n.getLang() }
+    }));
+  }
+
+  /* ---------- 渲染：筛选控件 ---------- */
+
+  function renderChips(containerId, options, selected, extraClass, labelFn) {
+    var html = '';
+    options.forEach(function (opt) {
+      var on = selected.indexOf(opt) >= 0;
+      html += '<button type="button" class="' + (on ? 'on' : '') + '" data-opt="' + esc(opt) + '">' +
+        esc(labelFn(opt)) + '</button>';
+    });
+    var el = $(containerId);
+    el.className = 'chips' + (extraClass ? ' ' + extraClass : '');
+    el.innerHTML = html;
+  }
+
+  function syncInputs() {
+    $('fTime').value = cond.timeStr;
+    $('fRemain').value = cond.remainingMin;
+    $('fParty').value = cond.party;
+    $('fBudget').value = cond.budget;
+    $('fWalk').value = cond.maxWalk;
+    $('walkLabel').textContent = t('fWalk') + ' ' + cond.maxWalk + t('unitMin');
+    $('fExclude').checked = cond.excludeRecent;
+    $('excludeText').textContent = t('chkExclude', { n: cond.recentDays });
+
+    renderChips('catChips', CATEGORIES, cond.cats, '', I18n.trCat);
+    renderChips('likeChips', TAG_OPTIONS, cond.like, '', I18n.trTag);
+    renderChips('avoidChips', TAG_OPTIONS, cond.avoid, 'avoid', I18n.trTag);
+
+    var btns = $('langSwitch').querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-lang') === I18n.getLang());
+    }
+  }
+
+  function readInputs() {
+    cond.timeStr = $('fTime').value || cond.timeStr;
+    cond.remainingMin = clamp($('fRemain').value, 20, 180);
+    cond.party = clamp($('fParty').value, 1, 20);
+    cond.budget = clamp($('fBudget').value, 5, 5000);
+    cond.maxWalk = clamp($('fWalk').value, 1, 60);
+    cond.excludeRecent = $('fExclude').checked;
+    saveCond();
+  }
+
+  function buildCond() {
+    return {
+      minutes: toMinutes(cond.timeStr),
+      remainingMin: cond.remainingMin,
+      budget: cond.budget,
+      party: cond.party,
+      maxWalk: cond.maxWalk,
+      cats: cond.cats.slice(),
+      like: cond.like.slice(),
+      avoid: cond.avoid.slice(),
+      excludeRecent: cond.excludeRecent,
+      recentDays: cond.recentDays,
+      history: history
+    };
+  }
+
+  /* ---------- 渲染：结果区 ---------- */
+
+  function renderEmpty() {
+    lastMode = 'empty';
+    $('result').innerHTML =
+      '<div class="empty-state">' +
+      '<div class="empty-bowl"><svg class="ico"><use href="#i-bowl"></use></svg></div>' +
+      '<p class="empty-title">' + esc(t('emptyTitle')) + '</p>' +
+      '<p class="empty-desc">' + esc(t('emptyDesc')) + '</p>' +
+      '</div>';
+  }
+
+  function renderRolling(d) {
+    if (rollTimer) { clearInterval(rollTimer); rollTimer = null; }
+    lastMode = 'rolling';
+
+    $('result').innerHTML =
+      '<div class="rolling">' +
+      '<div class="slot-name" id="slotName">…</div>' +
+      '<div class="slot-hint">' + esc(t('rollingHint', { n: d.candidates.length })) + '</div>' +
+      '</div>';
+
+    var names = d.candidates.map(function (c) { return I18n.trStore(c.store.name); });
+    var i = 0;
+
+    rollTimer = setInterval(function () {
+      var el = $('slotName');
+      if (!el) { clearInterval(rollTimer); rollTimer = null; return; }
+      el.textContent = names[Math.floor(Math.random() * names.length)];
+      i += 1;
+      if (i > 10) {
+        clearInterval(rollTimer);
+        rollTimer = null;
+        renderResult(d);
+      }
+    }, 60);
+  }
+
+  function rejectPills(d) {
+    var codes = Object.keys(d.reasonCount);
+    if (!codes.length) return '<span class="rpill">' + esc(t('rejectsNone')) + '</span>';
+
+    return codes.map(function (code) {
+      var key = CODE_KEY[code];
+      return '<span class="rpill">' + esc(key ? t(key) : code) +
+        ' <b>' + d.reasonCount[code] + '</b></span>';
+    }).join('');
+  }
+
+  /* 每条理由带一个图标 id，渲染时拼成 <use href="#..."> */
+  function whyBullets(facts) {
+    var out = [];
+
+    out.push({
+      ico: 'i-pin',
+      text: (facts.walk == null ? t('whyWalkUnknown') : t('whyWalk', { n: facts.walk })) +
+        ' · ' + I18n.trCat(facts.cat)
+    });
+
+    out.push({
+      ico: 'i-wallet',
+      text: t('whyPrice', {
+        price: money(facts.price) + cur(),
+        budget: money(facts.budget) + cur(),
+        spare: money(facts.spare) + cur()
+      })
+    });
+
+    if (facts.serves > 1) {
+      out.push({ ico: 'i-users', text: t('whyServes', { n: facts.serves }) });
+    }
+
+    out.push({ ico: 'i-timer', text: t('whyTime', { n: facts.needMinutes, m: facts.remaining }) });
+
+    if (facts.matchedTags.length) {
+      out.push({ ico: 'i-heart', text: t('whyTags', { list: facts.matchedTags.map(I18n.trTag).join(', ') }) });
+    }
+
+    out.push({
+      ico: 'i-clock',
+      text: facts.lastDays === null ? t('whyLastNone') : t('whyLastDays', { n: facts.lastDays })
+    });
+
+    return out;
+  }
+
+  function renderResult(d) {
+    lastMode = 'result';
+
+    var p = d.picked;
+    var st = p.store;
+    var facts = factsOf(p, lastCond);
+    var lines = whyBullets(facts);
+    var scorePct = Math.round(p.score.total * 100);
+
+    /* 점수 링: r=27 → 둘레 2πr */
+    var R = 27;
+    var C = 2 * Math.PI * R;
+    var offset = C * (1 - scorePct / 100);
+
+    var h = '';
+
+    h += '<div class="hero-result">';
+    h += '<div class="hr-main">';
+    h += '<span class="hr-kicker">' + esc(t('resultKicker')) + '</span>';
+    h += '<h2 class="pick-name">' + esc(I18n.trStore(st.name)) + '</h2>';
+    h += '<p class="pick-sub">' +
+      esc(t('metaLine', { party: cond.party, time: cond.timeStr, n: d.candidates.length })) + '</p>';
+    h += '<span class="badge">' + esc(I18n.trCat(st.cat)) + '</span>';
+    h += '</div>';
+    h += '<div class="ring">';
+    h += '<svg viewBox="0 0 68 68" aria-hidden="true">';
+    h += '<circle class="ring-track" cx="34" cy="34" r="' + R + '"></circle>';
+    h += '<circle class="ring-value" cx="34" cy="34" r="' + R + '"' +
+      ' style="stroke-dasharray:' + C.toFixed(1) + ';stroke-dashoffset:' + offset.toFixed(1) + '"></circle>';
+    h += '</svg>';
+    h += '<div class="ring-label"><b>' + scorePct + '</b>' +
+      '<span>' + esc(t('scoreLabel')) + '</span></div>';
+    h += '</div>';
+    h += '</div>';
+
+    h += '<div class="stat-strip">' +
+      '<span class="pill"><b>' + d.candidates.length + '</b> ' + esc(t('statCandidates')) + '</span>' +
+      '<span class="pill"><b>' + d.rejected.length + '</b> ' + esc(t('statRejected')) + '</span>' +
+      '<span class="pill">' +
+      esc(p.last === null ? t('eatenNever') : t('eatenBefore', { n: Math.floor(p.last) })) +
+      '</span></div>';
+
+    h += '<ul class="why">';
+    lines.forEach(function (b) {
+      h += '<li><span class="why-ico"><svg class="ico"><use href="#' + b.ico + '"></use></svg></span>' +
+        '<span>' + esc(b.text) + '</span></li>';
+    });
+    h += '</ul>';
+
+    if (d.alternatives.length) {
+      h += '<h3 class="sub">' + esc(t('altsTitle')) + '</h3><div class="alts">';
+      d.alternatives.forEach(function (a) {
+        var pct = Math.round(a.score.total * 100);
+        h += '<div class="alt">' +
+          '<span class="alt-score">' + pct + '</span>' +
+          '<b>' + esc(I18n.trStore(a.store.name)) + '</b>' +
+          '<span class="alt-meta">' + esc(I18n.trCat(a.store.cat)) + ' · ' +
+          money(a.store.price) + cur() + ' · ' +
+          (a.store.walk == null ? '—' : a.store.walk + t('unitMin')) + '</span>' +
+          '<span class="alt-bar"><i style="width:' + pct + '%"></i></span>' +
+          '</div>';
+      });
+      h += '</div>';
+    }
+
+    h += '<h3 class="sub">' + esc(t('rejectsTitle')) + '</h3>';
+    h += '<div class="reject-pills">' + rejectPills(d) + '</div>';
+
+    h += '<div class="actions-row">' +
+      '<button type="button" class="btn" id="btnAgain">' +
+      '<svg class="ico"><use href="#i-refresh"></use></svg>' +
+      '<span>' + esc(t('btnAgain')) + '</span></button>' +
+      '<button type="button" class="btn primary" id="btnDecide">' +
+      '<svg class="ico"><use href="#i-check"></use></svg>' +
+      '<span>' + esc(t('btnDecide')) + '</span></button>' +
+      '</div>';
+
+    $('result').innerHTML = h;
+  }
+
+  function renderNoMatch(d) {
+    lastMode = 'nomatch';
+
+    var h = '';
+    h += '<div class="warn-box">' +
+      '<p>' + esc(t('nomatchTitle')) + '</p>' +
+      '<div class="reject-pills">' + rejectPills(d) + '</div>' +
+      '</div>';
+
+    if (d.relaxed.length) {
+      h += '<h3 class="sub">' + esc(t('relaxTitle')) + '</h3><div class="rejects">';
+      d.relaxed.forEach(function (x) {
+        var key = RELAX_KEY[x.key];
+        h += '· ' + esc(key ? t(key) : x.key) + ' <b>' + x.count + '</b><br />';
+      });
+      h += '</div>';
+    } else {
+      h += '<p class="rejects">' + esc(t('relaxNone')) + '</p>';
+    }
+
+    h += '<div class="actions-row">' +
+      '<button type="button" class="btn" id="btnAgain">' +
+      '<svg class="ico"><use href="#i-refresh"></use></svg>' +
+      '<span>' + esc(t('btnAgain')) + '</span></button>' +
+      '</div>';
+
+    $('result').innerHTML = h;
+  }
+
+  function rerenderLast() {
+    if (lastMode === 'result' && lastDecision) renderResult(lastDecision);
+    else if (lastMode === 'nomatch' && lastDecision) renderNoMatch(lastDecision);
+    else if (lastMode === 'rolling' && lastDecision) renderResult(lastDecision);
+    else renderEmpty();
+  }
+
+  /* ---------- 动作 ---------- */
+
+  function doPick() {
+    readInputs();
+    lastCond = buildCond();
+
+    var d = decide(RESTAURANTS, lastCond, Math.random, Date.now());
+    lastDecision = d;
+
+    $('status').textContent = '';
+    $('status').classList.remove('warn');
+
+    if (!d.picked) {
+      renderNoMatch(d);
+      $('status').textContent = t('statusNone');
+      $('status').classList.add('warn');
+      return;
+    }
+
+    renderRolling(d);
+  }
+
+  function decideHere() {
+    if (!lastDecision || !lastDecision.picked) return;
+    var name = lastDecision.picked.store.name;
+
+    history.push({ name: name, ts: Date.now() });
+    saveHistory();
+
+    $('status').textContent = t('statusDecided', {
+      name: I18n.trStore(name),
+      days: cond.recentDays
+    });
+
+    var btn = $('btnDecide');
+    if (btn) {
+      btn.disabled = true;
+      var label = btn.querySelector('span');
+      if (label) label.textContent = t('btnDecided');
+    }
+  }
+
+  function switchLang(lang) {
+    if (I18n.getLang() === lang) return;
+    I18n.setLang(lang);
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+
+    applyStatic();
+    syncInputs();
+    $('status').textContent = '';
+    rerenderLast();
+  }
+
+  /* ---------- 事件 ---------- */
+
+  function bind() {
+    $('langSwitch').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button');
+      if (!btn) return;
+      switchLang(btn.getAttribute('data-lang'));
+    });
+
+    $('fWalk').addEventListener('input', function () {
+      $('walkLabel').textContent = t('fWalk') + ' ' + this.value + t('unitMin');
+      readInputs();
+    });
+
+    ['fTime', 'fRemain', 'fParty', 'fBudget'].forEach(function (id) {
+      $(id).addEventListener('change', readInputs);
+    });
+
+    $('fExclude').addEventListener('change', readInputs);
+
+    $('btnNow').addEventListener('click', function () {
+      var d = new Date();
+      cond.timeStr = two(d.getHours()) + ':' + two(d.getMinutes());
+      $('fTime').value = cond.timeStr;
+      saveCond();
+    });
+
+    $('catChips').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button');
+      if (!btn) return;
+      var opt = btn.getAttribute('data-opt');
+      var i = cond.cats.indexOf(opt);
+      if (i >= 0) cond.cats.splice(i, 1); else cond.cats.push(opt);
+      renderChips('catChips', CATEGORIES, cond.cats, '', I18n.trCat);
+      saveCond();
+    });
+
+    $('likeChips').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button');
+      if (!btn) return;
+      var opt = btn.getAttribute('data-opt');
+      var i = cond.like.indexOf(opt);
+      if (i >= 0) cond.like.splice(i, 1);
+      else {
+        cond.like.push(opt);
+        var j = cond.avoid.indexOf(opt);
+        if (j >= 0) cond.avoid.splice(j, 1);
+      }
+      renderChips('likeChips', TAG_OPTIONS, cond.like, '', I18n.trTag);
+      renderChips('avoidChips', TAG_OPTIONS, cond.avoid, 'avoid', I18n.trTag);
+      saveCond();
+    });
+
+    $('avoidChips').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button');
+      if (!btn) return;
+      var opt = btn.getAttribute('data-opt');
+      var i = cond.avoid.indexOf(opt);
+      if (i >= 0) cond.avoid.splice(i, 1);
+      else {
+        cond.avoid.push(opt);
+        var j = cond.like.indexOf(opt);
+        if (j >= 0) cond.like.splice(j, 1);
+      }
+      renderChips('likeChips', TAG_OPTIONS, cond.like, '', I18n.trTag);
+      renderChips('avoidChips', TAG_OPTIONS, cond.avoid, 'avoid', I18n.trTag);
+      saveCond();
+    });
+
+    $('btnPick').addEventListener('click', doPick);
+
+    $('result').addEventListener('click', function (ev) {
+      if (ev.target.id === 'btnAgain') doPick();
+      if (ev.target.id === 'btnDecide') decideHere();
+    });
+  }
+
+  function init() {
+    var saved = null;
+    try { saved = localStorage.getItem(LANG_KEY); } catch (e) { /* ignore */ }
+    I18n.setLang(saved || 'zh');
+
+    cond = loadCond();
+    history = loadHistory();
+
+    applyStatic();
+    syncInputs();
+    bind();
+    renderEmpty();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
